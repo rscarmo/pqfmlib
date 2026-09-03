@@ -26,6 +26,7 @@ Thumbs.db
 .ipynb_checkpoints/
 .vscode/
 .idea/
+AGENTS.md
 
 # Local datasets and notebooks
 data/

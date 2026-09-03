@@ -92,25 +92,24 @@ def run_projected_feature_job(
 
     Path(base_folder).mkdir(parents=True, exist_ok=True)
 
-    if not simulation:
-        if fixed_circuit == "":
-            initial_layout = Layout({qc_param.qubits[i]: phys_nodes[i] for i in range(n)})
-            qc_t = transpile(
-                qc_param,
-                backend=backend,
-                initial_layout=initial_layout,
-                optimization_level=3,
-                seed_transpiler=seed_transpiler,
-                routing_method="none",
-            )
-            with open(Path(base_folder) / qpy_filename, "wb") as f:
-                qpy.dump(qc_t, f)
-        else:
-            fixed_path = Path(fixed_circuit)
-            if fixed_path.suffix != ".qpy":
-                fixed_path = fixed_path.with_suffix(".qpy")
-            with open(fixed_path, "rb") as f:
-                qc_t = qpy.load(f)[0]
+    if fixed_circuit:
+        fixed_path = Path(fixed_circuit)
+        if fixed_path.suffix != ".qpy":
+            fixed_path = fixed_path.with_suffix(".qpy")
+        with open(fixed_path, "rb") as f:
+            qc_t = qpy.load(f)[0]
+    elif not simulation:
+        initial_layout = Layout({qc_param.qubits[i]: phys_nodes[i] for i in range(n)})
+        qc_t = transpile(
+            qc_param,
+            backend=backend,
+            initial_layout=initial_layout,
+            optimization_level=3,
+            seed_transpiler=seed_transpiler,
+            routing_method="none",
+        )
+        with open(Path(base_folder) / qpy_filename, "wb") as f:
+            qpy.dump(qc_t, f)
     else:
         if fakebackend:
             initial_layout = Layout({qc_param.qubits[i]: phys_nodes[i] for i in range(n)})

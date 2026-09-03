@@ -29,14 +29,31 @@ simulation from IBM backends, resource estimation, and real IBM Quantum executio
 
 ## Installation
 
+Install PQFMLib directly from GitHub:
+
 ```bash
-pip install -e .
+pip install git+https://github.com/rscarmo/pqfmlib.git
 ```
 
-or install dependencies manually:
+Alternatively, clone the repository and install it locally:
+
+```bash
+git clone https://github.com/rscarmo/pqfmlib.git
+cd pqfmlib
+pip install .
+```
+
+If you only need to install the dependencies manually:
 
 ```bash
 pip install -r requirements.txt
+```
+
+For local development and tests:
+
+```bash
+pip install ".[dev]"
+python -m pytest
 ```
 
 ## Data Format
@@ -202,7 +219,9 @@ option to include two-local diagonal observables $ZZ$, $XX$, and $YY$.
 
 `XYZProjectiveQFM` is the main map in PQFMLib. It generalizes the Ising idea
 from one Pauli axis to several Pauli axes and can also include cross-axis
-interactions. A compact way to write the full Hamiltonian is:
+interactions, following the generalized two-qubit Hamiltonian introduced by
+Rafael Simoes do Carmo, Edson Amaro Junior, and Felipe Fanchini [4]. A compact
+way to write the full Hamiltonian is:
 
 ```math
 H_f
@@ -451,6 +470,10 @@ computers," arXiv:2509.17715, 2025. https://arxiv.org/abs/2509.17715
 [3] Andras Ferenczi et al., "Credit Default Prediction with Projected Quantum
 Feature Models and Ensembles," arXiv:2510.01129, 2025.
 https://arxiv.org/abs/2510.01129
+
+[4] Rafael Simoes do Carmo, Edson Amaro Junior, and Felipe Fanchini,
+"Generalized two-qubit Hamiltonian for Projective Quantum Feature Maps,"
+arXiv:2606.13641 [quant-ph], 2026. https://arxiv.org/abs/2606.13641
 
 ## Repository Structure
 

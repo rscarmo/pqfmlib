@@ -10,6 +10,7 @@ from qiskit_ibm_runtime import EstimatorV2 as Estimator
 from qiskit_ibm_runtime.fake_provider import FakeKingston
 
 from pqfmlib import CDIsingProjectiveQFM, HeisenbergProjectiveQFM, XYZProjectiveQFM
+from pqfmlib.core.base import BaseProjectiveQFM
 from pqfmlib.core.data import load_tabular_dataset, mutual_information_matrix, validate_numeric_dataframe
 from pqfmlib.core.execution import run_projected_feature_job
 from pqfmlib.core.observables import pauli_string
@@ -17,6 +18,15 @@ from pqfmlib.core.observables import z_observables
 from pqfmlib.maps import cd_ising
 from pqfmlib.maps.cd_ising import makeAlpha1
 from scripts.get_job_heisenberg import fallback_heisenberg_names
+
+
+class MinimalQFM(BaseProjectiveQFM):
+    def _load_real_backend(self) -> None:
+        self.real_backend = FakeKingston()
+        self.service = None
+
+    def run(self):
+        return None
 
 
 def test_pauli_string_uses_qiskit_label_order():
@@ -30,6 +40,37 @@ def test_validate_numeric_dataframe_rejects_non_finite_values():
 
     with pytest.raises(ValueError, match="non-finite"):
         validate_numeric_dataframe(df)
+
+
+def test_aer_backend_max_qubits_matches_q_enc_for_statevector():
+    qfm = MinimalQFM(name_file="toy", ideal=True, q_enc=37, use_gpu_statevector=False)
+
+    qfm.setup_backend_and_estimator()
+
+    assert qfm.backend.num_qubits == 37
+
+
+def test_aer_backend_max_qubits_matches_q_enc_for_mps():
+    qfm = MinimalQFM(name_file="toy", ideal=True, q_enc=80, mps=True)
+
+    qfm.setup_backend_and_estimator()
+
+    assert qfm.backend.num_qubits == 80
+
+
+def test_fakebackend_aer_max_qubits_covers_q_enc():
+    qfm = MinimalQFM(
+        name_file="toy",
+        ideal=False,
+        simulation=True,
+        fakebackend=True,
+        fakebackend_method="density_matrix",
+        q_enc=7,
+    )
+
+    qfm.setup_backend_and_estimator()
+
+    assert qfm.backend.num_qubits >= 7
 
 
 def test_load_tabular_dataset_requires_feature_and_target(tmp_path: Path):

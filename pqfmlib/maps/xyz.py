@@ -77,7 +77,7 @@ def sort_edges_by_importance_from_matrix(J):
     for i in range(n):
         for j in range(i + 1, n):
             val = float(J[i, j])
-            if val > 0.0 and not np.isclose(val, 1.0):
+            if val > 0.0:
                 edges.append((int(i), int(j), val))
     edges.sort(key=lambda t: (-abs(float(t[2])), int(t[0]), int(t[1])))
     return edges
@@ -157,8 +157,7 @@ def _feature_importance_order(J_global, feat_set):
     feat_list = sorted(int(f) for f in feat_set)
     scores = []
     for f in feat_list:
-        vals = np.array(J_global[f, feat_list], dtype=float, copy=True)
-        vals[np.isclose(vals, 1.0)] = 0.0
+        vals = J_global[f, feat_list]
         scores.append((f, float(np.sum(np.abs(vals)))))
     scores.sort(key=lambda t: (-float(t[1]), int(t[0])))
     return [f for f, _ in scores]
@@ -175,8 +174,6 @@ def _build_J_block_for_qubit_assignment(J_global, feat_list, q_enc):
             if fj < 0:
                 continue
             val = float(J_global[fi, fj])
-            if np.isclose(val, 1.0):
-                val = 0.0
             J_block[i, j] = val
             J_block[j, i] = val
     return J_block
@@ -303,7 +300,7 @@ def build_layer_mapping_and_Jterms_full_cross(
             if fi < 0 or fj < 0:
                 continue
             Jij = float(J_global[fi, fj])
-            if Jij <= 0.0 or np.isclose(Jij, 1.0):
+            if Jij <= 0.0:
                 continue
             ew = 1.0 if edge_weight is None else float(edge_weight.get((i, j), edge_weight.get((j, i), 1.0)))
             weighted_terms.append(((a, b, i, j), Jij, abs(Jij) * ew))

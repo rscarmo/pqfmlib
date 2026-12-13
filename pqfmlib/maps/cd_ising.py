@@ -116,8 +116,6 @@ def build_layer_mapping_and_Jdict(J_global, feat_set, q_enc, edges_log, edge_wei
             if fj < 0:
                 continue
             val = float(J_global[fi, fj])
-            if np.isclose(val, 1.0):
-                val = 0.0
             J_block[i, j] = val
             J_block[j, i] = J_block[i, j]
 
@@ -142,7 +140,7 @@ def build_layer_mapping_and_Jdict(J_global, feat_set, q_enc, edges_log, edge_wei
         if fi < 0 or fj < 0:
             continue
         Jij = float(J_global[fi, fj])
-        if Jij > 0.0 and not np.isclose(Jij, 1.0):
+        if Jij > 0.0:
             edge_vals.append(((i, j), Jij))
     n_keep = len(edges_log) if n_keep is None else n_keep
     edge_vals.sort(key=lambda t: abs(t[1]), reverse=True)

@@ -38,7 +38,7 @@ def load_tabular_dataset(name_file: str, data_dir: str = "./data"):
 
 
 def mutual_information_matrix(X: np.ndarray, *, seed: int = 42, rho_thr: float = 0.0) -> np.ndarray:
-    """Compute a normalized pairwise mutual-information matrix among features."""
+    """Compute normalized pairwise MI weights, excluding duplicate columns."""
     X = np.asarray(X, dtype=float)
     if X.ndim != 2:
         raise ValueError("X must be a 2D feature matrix.")
@@ -52,6 +52,7 @@ def mutual_information_matrix(X: np.ndarray, *, seed: int = 42, rho_thr: float =
     for i in range(n_features):
         for j in range(i + 1, n_features):
             if np.allclose(X[:, i], X[:, j]):
+                # Keep the existing normalization scale for all other pairs.
                 MI[i, j] = 1.0
                 exact_duplicates[i, j] = True
                 exact_duplicates[j, i] = True
@@ -59,7 +60,8 @@ def mutual_information_matrix(X: np.ndarray, *, seed: int = 42, rho_thr: float =
                 MI[i, j] = mutual_info_regression(X[:, [i]], X[:, j], random_state=seed)[0]
             MI[j, i] = MI[i, j]
     J = MI / (MI.max() + 1e-12)
-    J[exact_duplicates] = 1.0
+    # A valid maximum can also be arbitrarily close to one.
+    J[exact_duplicates] = 0.0
     J[J < rho_thr] = 0.0
     np.fill_diagonal(J, 0.0)
     return J
